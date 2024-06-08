@@ -8,7 +8,7 @@
     public interface ItemFacturable
     {
         //Este método es para calcular el precio final de cada servicio y producto.
-        decimal CalcularPrecioFinal();
+        decimal CalcularPrecioNeto();
         
         //Este médoto es para mostrar los detalles de del ítem
         void MostrarDetalles();
@@ -33,7 +33,7 @@
         }
         
         //TODO: Sobrecarga del médoto CalacularPrecioFinal()
-        public decimal CalcularPrecioFinal()
+        public decimal CalcularPrecioNeto()
         {
             decimal ganancia = PrecioLista * (PorcentajeGanancia / 100);
             decimal precioConGanancia = PrecioLista + ganancia;
@@ -43,7 +43,7 @@
 
         public void MostrarDetalles()
         {
-            Console.WriteLine($"Suplemento: {Nombre}, Precio Final: ${CalcularPrecioFinal():F2}\n");
+            Console.WriteLine($"Suplemento: {Nombre}, Precio Final: ${CalcularPrecioNeto():F2}\n");
         }
     }
 
@@ -60,7 +60,7 @@
 
         public abstract decimal CalcularPrecio();
 
-        public decimal CalcularPrecioFinal()
+        public decimal CalcularPrecioNeto()
         {
             decimal precioBase = CalcularPrecio();
             decimal precioFinal = precioBase * ivaDif; // Agregar la mitad del IVA (10.5%)
@@ -90,7 +90,7 @@
 
         public override void MostrarDetalles()
         {
-            Console.WriteLine($"Entrenamiento Personalizado: {Tipo}, Duración: {DuracionHoras} horas, Precio Final: ${CalcularPrecioFinal():F2}\n");
+            Console.WriteLine($"Entrenamiento Personalizado: {Tipo}, Duración: {DuracionHoras} horas, Precio Final: ${CalcularPrecioNeto():F2}\n");
         }
     }
 
@@ -119,7 +119,7 @@
 
         public override void MostrarDetalles()
         {
-            Console.WriteLine($"Clase Grupal: {Tipo}, Participantes: {NumeroParticipantes}, Duración: {DuracionMinutos} minutos, Precio Final: ${CalcularPrecioFinal():F2}");
+            Console.WriteLine($"Clase Grupal: {Tipo}, Participantes: {NumeroParticipantes}, Duración: {DuracionMinutos} minutos, Precio Final: ${CalcularPrecioNeto():F2}");
         }
     }
 
@@ -132,7 +132,7 @@
         public Factura(ItemFacturable item)
         {
             Item = item;
-            Precio = item.CalcularPrecioFinal();
+            Precio = item.CalcularPrecioNeto();
         }
     }
 
