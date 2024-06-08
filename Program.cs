@@ -2,11 +2,15 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Runtime.CompilerServices;
 
     // Interfaz ItemFacturable
     public interface ItemFacturable
     {
+        //Este método es para calcular el precio final de cada servicio y producto.
         decimal CalcularPrecioFinal();
+        
+        //Este médoto es para mostrar los detalles de del ítem
         void MostrarDetalles();
     }
 
@@ -16,25 +20,30 @@
         public string Nombre { get; set; }
         public decimal PorcentajeGanancia { get; set; }
         public decimal PrecioLista { get; set; }
+        private decimal porcentajeIva = 21;
+        private decimal porcentajeDecimal;
 
+        //Constructor del Suplemento
         public Suplemento(string nombre, decimal porcentajeGanancia, decimal precioLista)
         {
             Nombre = nombre;
             PorcentajeGanancia = porcentajeGanancia;
             PrecioLista = precioLista;
+            porcentajeDecimal = porcentajeIva / 100;
         }
-
+        
+        //TODO: Sobrecarga del médoto CalacularPrecioFinal()
         public decimal CalcularPrecioFinal()
         {
             decimal ganancia = PrecioLista * (PorcentajeGanancia / 100);
             decimal precioConGanancia = PrecioLista + ganancia;
-            decimal precioFinal = precioConGanancia * 1.21m; // Agregar IVA del 21%
+            decimal precioFinal = precioConGanancia * (1 + porcentajeDecimal); // Agregar IVA del 21%
             return precioFinal;
         }
 
         public void MostrarDetalles()
         {
-            Console.WriteLine($"Suplemento: {Nombre}, Precio Final: ${CalcularPrecioFinal():F2}");
+            Console.WriteLine($"Suplemento: {Nombre}, Precio Final: ${CalcularPrecioFinal():F2}\n");
         }
     }
 
@@ -42,6 +51,7 @@
     public abstract class ServicioDeportivo : ItemFacturable
     {
         public string Tipo { get; set; }
+        private decimal ivaDif = 1.105m;
 
         public ServicioDeportivo(string tipo)
         {
@@ -53,7 +63,7 @@
         public decimal CalcularPrecioFinal()
         {
             decimal precioBase = CalcularPrecio();
-            decimal precioFinal = precioBase * 1.105m; // Agregar la mitad del IVA (10.5%)
+            decimal precioFinal = precioBase * ivaDif; // Agregar la mitad del IVA (10.5%)
             return precioFinal;
         }
 
@@ -63,21 +73,24 @@
     // Clase EntrenamientoPersonalizado que hereda de ServicioDeportivo
     public class EntrenamientoPersonalizado : ServicioDeportivo
     {
-        public int DuracionHoras { get; set; }
+        public decimal DuracionHoras { get; set; }
 
-        public EntrenamientoPersonalizado(string tipo, int duracionHoras) : base(tipo)
+        private decimal costoPorHora = 2000;
+
+        public EntrenamientoPersonalizado(string tipo, decimal duracionHoras) : base(tipo)
         {
             DuracionHoras = duracionHoras;
+         
         }
 
         public override decimal CalcularPrecio()
         {
-            return DuracionHoras * 2000m;
+            return Convert.ToDecimal(DuracionHoras) * costoPorHora;
         }
 
         public override void MostrarDetalles()
         {
-            Console.WriteLine($"Entrenamiento Personalizado: {Tipo}, Duración: {DuracionHoras} horas, Precio Final: ${CalcularPrecioFinal():F2}");
+            Console.WriteLine($"Entrenamiento Personalizado: {Tipo}, Duración: {DuracionHoras} horas, Precio Final: ${CalcularPrecioFinal():F2}\n");
         }
     }
 
@@ -87,6 +100,7 @@
         public int NumeroParticipantes { get; set; }
         public int DuracionMinutos { get; set; }
 
+        private decimal costoPorMinuto = 80; 
         public ClaseGrupal(string tipo, int numeroParticipantes, int duracionMinutos) : base(tipo)
         {
             NumeroParticipantes = numeroParticipantes;
@@ -95,7 +109,7 @@
 
         public override decimal CalcularPrecio()
         {
-            decimal precioBase = DuracionMinutos * 80m;
+            decimal precioBase = DuracionMinutos * costoPorMinuto;
             if (NumeroParticipantes > 10)
             {
                 precioBase *= 0.8m; // Descuento del 20%
@@ -168,7 +182,7 @@
             return count;
         }
     }
-
+    //TODO: agregar espacios entre los menúes y los gets para que se vea bien. 
     // Clase Test con el menú
     internal class Test
     {
@@ -185,6 +199,7 @@
                 Console.WriteLine("3. Salir del programa");
                 Console.Write("Seleccione una opción: ");
                 string opcion = Console.ReadLine();
+                Console.WriteLine();
 
                 switch (opcion)
                 {
@@ -198,6 +213,7 @@
                         salir = true;
                         Console.WriteLine($"Monto Total Facturado: ${historial.MontoTotalFacturado():F2}");
                         Console.WriteLine($"Cantidad de Servicios Simples: {historial.CantServiciosSimples()}");
+                        Console.WriteLine();
                         break;
                     default:
                         Console.WriteLine("Opción no válida. Intente de nuevo.");
@@ -214,6 +230,7 @@
             Console.WriteLine("3. Clase Grupal");
             Console.Write("Seleccione el tipo de servicio: ");
             string tipoServicio = Console.ReadLine();
+            Console.WriteLine();
 
             switch (tipoServicio)
             {
@@ -226,14 +243,17 @@
                     decimal precioLista = Convert.ToDecimal(Console.ReadLine());
                     Suplemento suplemento = new Suplemento(nombre, porcentajeGanancia, precioLista);
                     historial.AgregarFactura(new Factura(suplemento));
+                    Console.WriteLine();    
                     break;
                 case "2":
                     Console.Write("Ingrese el tipo de entrenamiento: ");
                     string tipoEntrenamiento = Console.ReadLine();
                     Console.Write("Ingrese la duración en horas: ");
-                    int duracionHoras = Convert.ToInt32(Console.ReadLine());
+                    //TODO: deberia poder ingresar una hora y media... pero se cuelga
+                    decimal duracionHoras = Convert.ToDecimal(Console.ReadLine()); 
                     EntrenamientoPersonalizado entrenamiento = new EntrenamientoPersonalizado(tipoEntrenamiento, duracionHoras);
                     historial.AgregarFactura(new Factura(entrenamiento));
+                    
                     break;
                 case "3":
                     Console.Write("Ingrese el tipo de clase: ");
@@ -244,9 +264,11 @@
                     int duracionMinutos = Convert.ToInt32(Console.ReadLine());
                     ClaseGrupal claseGrupal = new ClaseGrupal(tipoClase, numeroParticipantes, duracionMinutos);
                     historial.AgregarFactura(new Factura(claseGrupal));
+                    Console.WriteLine();
                     break;
                 default:
                     Console.WriteLine("Tipo de servicio no válido. Intente de nuevo.");
+                    Console.WriteLine();    
                     break;
             }
         }
