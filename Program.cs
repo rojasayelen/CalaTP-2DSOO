@@ -1,4 +1,10 @@
-﻿namespace TP_2_DSOO
+﻿//Grupo 1 comision E
+//Lanselota Nicolas
+//Madroñal Luciano
+//Sosa Oscar
+//Rojas Ayelen
+
+namespace TP_2_DSOO
 {
     using System;
     using System.Collections.Generic;
@@ -262,7 +268,7 @@
             }
         }
 
-        //Método para agregar un nuevo servicio.
+        //Método para agregar un nuevo servicio
         static void AgregarNuevoServicio(HistorialFacturacion historial)
         {
             Console.WriteLine("Tipos de Servicios:");
